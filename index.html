@@ -500,6 +500,90 @@ async function askGOJO(message) {
 }
 
 </script>
+  <style>
+#gojo-chat {
+  position:fixed;
+  bottom:20px;
+  left:5%;
+  width:90%;
+  z-index:9999;
+  color:white;
+  font-family:Arial;
+}
+#gojo-messages {
+  max-height:180px;
+  overflow-y:auto;
+  margin-bottom:10px;
+}
+.gojo-msg {
+  background:#171717;
+  border:1px solid #b8860b;
+  padding:10px;
+  border-radius:12px;
+  margin:6px 0;
+}
+#gojo-form {
+  display:flex;
+  gap:8px;
+}
+#gojo-input {
+  flex:1;
+  min-width:0;
+  padding:13px;
+  border-radius:25px;
+  background:#111;
+  color:white;
+  border:1px solid #d4a017;
+}
+#gojo-send {
+  border:0;
+  border-radius:25px;
+  padding:0 18px;
+  background:#d4a017;
+  color:black;
+}
+</style>
+
+<div id="gojo-chat">
+  <div id="gojo-messages"></div>
+  <form id="gojo-form">
+    <input id="gojo-input" placeholder="Ask GOJO..." autocomplete="off">
+    <button id="gojo-send">Send</button>
+  </form>
+</div>
+
+<script>
+const form = document.getElementById("gojo-form");
+const input = document.getElementById("gojo-input");
+const messages = document.getElementById("gojo-messages");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+
+  messages.innerHTML +=
+    '<div class="gojo-msg"><b>You:</b> ' +
+    message.replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;',
+      '"':'&quot;',"'":'&#39;'
+    }[c])) + '</div>';
+
+  input.value = "";
+  const loading = document.createElement("div");
+  loading.className = "gojo-msg";
+  loading.textContent = "GOJO is thinking...";
+  messages.appendChild(loading);
+
+  try {
+    const reply = await askGOJO(message);
+    loading.textContent = "GOJO: " + reply;
+  } catch (error) {
+    loading.textContent = "GOJO: Connection error. Try again.";
+  }
+  messages.scrollTop = messages.scrollHeight;
+});
+</script>
 </body>
 
 </html>
